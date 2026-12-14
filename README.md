@@ -14,7 +14,7 @@ Keep your MacBook working with the lid closed, even without an external display.
 
 1. [Download the DMG](https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg), open it and drag **LidAwake** into **Applications**. If using the ZIP, unzip it and move the app there. Quit any older copy first.
 2. Open **LidAwake** from **Applications**. The build is ad hoc signed, without an Apple Developer ID signature or notarization. Gatekeeper rejected it in testing. If macOS cannot verify the developer, [read Apple's guidance](https://support.apple.com/en-us/102445). Only if you trust this copy, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Stop if macOS reports damage or malware.
-3. Click the **cup** in the menu bar. Choose **Plugged in**, **On battery** or both and approve the macOS administrator prompt. Check the green dot and **Sleep disabled** before closing the lid.
+3. Click the **cup** in the menu bar. If the bar is crowded, reopen LidAwake from Applications to show the panel. Choose **Plugged in**, **On battery** or both and approve the macOS administrator prompt. Check the green dot and **Sleep disabled** before closing the lid.
 
 <img src="docs/install.png" width="480" alt="Drag LidAwake to the Applications folder">
 
@@ -60,7 +60,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 
 1. Открой DMG, перетащи LidAwake в "Программы" и запусти оттуда. Для копирования могут понадобиться права администратора. Покупать сертификат и устанавливать Homebrew не нужно.
 2. У сборки нет подписи Developer ID и заверения Apple. Если macOS не может проверить разработчика, прочитай [инструкцию Apple](https://support.apple.com/ru-ru/102445). Только если доверяешь файлу, после первой попытки запуска разреши открытие в разделе "Конфиденциальность и безопасность". При предупреждении о повреждении или вредоносном ПО остановись. На рабочем Mac обратись к администратору.
-3. Нажми чашку и выбери "От сети", "От батареи" или оба режима. Администратор подтверждает запрос в окне macOS в начале каждого сеанса. Выключение обоих режимов завершает сеанс. Зеленая точка означает, что сон отключен, в том числе с открытой крышкой.
+3. Если чашку не видно, снова открой LidAwake из "Программ". В панели выбери "От сети", "От батареи" или оба режима. Администратор подтверждает запрос в окне macOS в начале каждого сеанса. Выключение обоих режимов завершает сеанс. Зеленая точка означает, что сон отключен, в том числе с открытой крышкой.
 
 **Автозапуск** включается через чашку → "…" → "Запускать при входе". По умолчанию он выключен. Пустой круг означает, что автозапуск выключен, а галочка в круге - что он включен. Если видишь черту в круге, нажми еще раз, чтобы открыть настройки macOS и дать разрешение или отменить запрос. При входе появится только чашка. Оба режима останутся выключенными.
 
@@ -74,7 +74,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 
 1. 打开 DMG，将 LidAwake 拖入“应用程序”，然后从该文件夹启动。复制时可能需要管理员授权。无需购买证书或安装 Homebrew。
 2. 此版本没有 Apple Developer ID 签名，也未经过 Apple 公证。如果 macOS 无法验证开发者，请先阅读 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。仅在信任该文件时，才在首次尝试打开后前往“系统设置”→“隐私与安全性”允许打开。如系统提示文件已损坏或有恶意软件，请停止操作。受管理的 Mac 请联系管理员。
-3. 点按菜单栏的杯子，选择“接通电源”、“使用电池”或两者。每次开始控制睡眠时，管理员都需在 macOS 对话框中授权。关闭两种模式即结束本次会话。绿点表示系统已禁用睡眠，打开上盖时也生效。
+3. 点按菜单栏的杯子。如果看不到图标，请从“应用程序”重新打开 LidAwake。在面板中选择“接通电源”、“使用电池”或两者。每次开始控制睡眠时，管理员都需在 macOS 对话框中授权。关闭两种模式即结束本次会话。绿点表示系统已禁用睡眠，打开上盖时也生效。
 
 **登录时打开**默认关闭。点按杯子 → “…” → “登录时打开”。空心圆表示已关闭，圆圈内的勾号表示已启用，圆圈内的横线表示需要批准。再次点按可前往系统设置批准或移除登录项。登录后只显示杯子图标，两种模式均关闭。
 
@@ -129,11 +129,11 @@ Run the block once. It downloads the pinned source, checks its SHA-256 and build
 class Lidawake < Formula
   desc "Keep a MacBook awake with the lid closed"
   homepage "https://github.com/xxxiquet/LidAwake"
-  url "https://github.com/xxxiquet/LidAwake/archive/b845ff8c9bb604ba37ce05eed137bd432429b53f.tar.gz"
+  url "https://github.com/xxxiquet/LidAwake/archive/d9d24d117827e9baa5a0ff46a9b275e78a16c6bf.tar.gz"
   version "1.0.1"
-  sha256 "0668e09dbc1b5c66cbf87ad624eb08fdeeb47519a194d4602d67109710e0bc0b"
+  sha256 "190bdfd6820298c2120efbc3703a010a0f22fcb8c69bc3db663980a20d3101ae"
   license "MIT"
-  revision 1
+  revision 2
 
   depends_on :macos
 
