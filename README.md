@@ -18,7 +18,7 @@ Keep your MacBook working with the lid closed, even without an external display.
 
 <img src="docs/install.png" width="480" alt="Drag LidAwake to the Applications folder">
 
-**Open at Login** is optional and off by default. Choose **cup → … → Open at Login**. A check mark means macOS enabled it. A dash means approval is pending. Click again to open Login Items or remove the request. At sign-in only the cup appears. Both power modes start off. The app remembers your language and cutoff.
+**Open at Login** is optional and off by default. Choose **cup → … → Open at Login**. An empty circle means off, a check mark in a circle means on and a dash in a circle means approval is pending. Click again to open Login Items or remove the request. At sign-in only the cup appears. Both power modes start off. The app remembers your language and cutoff.
 
 **Keep the Mac ventilated. Turn both modes off and check sleep status before putting it in a bag.**
 
@@ -62,7 +62,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 2. У сборки нет подписи Developer ID и заверения Apple. Если macOS не может проверить разработчика, прочитай [инструкцию Apple](https://support.apple.com/ru-ru/102445). Только если доверяешь файлу, после первой попытки запуска разреши открытие в разделе "Конфиденциальность и безопасность". При предупреждении о повреждении или вредоносном ПО остановись. На рабочем Mac обратись к администратору.
 3. Нажми чашку и выбери "От сети", "От батареи" или оба режима. Администратор подтверждает запрос в окне macOS в начале каждого сеанса. Выключение обоих режимов завершает сеанс. Зеленая точка означает, что сон отключен, в том числе с открытой крышкой.
 
-**Автозапуск** включается через чашку → "…" → "Запускать при входе". По умолчанию он выключен. Галочка означает, что автозапуск включен. Если видишь черту, нажми еще раз, чтобы открыть настройки macOS и дать разрешение или отменить запрос. При входе появится только чашка. Оба режима останутся выключенными.
+**Автозапуск** включается через чашку → "…" → "Запускать при входе". По умолчанию он выключен. Пустой круг означает, что автозапуск выключен, а галочка в круге - что он включен. Если видишь черту в круге, нажми еще раз, чтобы открыть настройки macOS и дать разрешение или отменить запрос. При входе появится только чашка. Оба режима останутся выключенными.
 
 Порог заряда можно менять от 10 до 50%. При достижении порога (по умолчанию 20%) режим "От батареи" выключится. Команда сна поступит только при закрытой крышке и питании от батареи. Язык и порог сохраняются.
 
@@ -76,7 +76,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 2. 此版本没有 Apple Developer ID 签名，也未经过 Apple 公证。如果 macOS 无法验证开发者，请先阅读 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。仅在信任该文件时，才在首次尝试打开后前往“系统设置”→“隐私与安全性”允许打开。如系统提示文件已损坏或有恶意软件，请停止操作。受管理的 Mac 请联系管理员。
 3. 点按菜单栏的杯子，选择“接通电源”、“使用电池”或两者。每次开始控制睡眠时，管理员都需在 macOS 对话框中授权。关闭两种模式即结束本次会话。绿点表示系统已禁用睡眠，打开上盖时也生效。
 
-**登录时打开**默认关闭。点按杯子 → “…” → “登录时打开”。勾号表示已启用，横线表示需要批准。再次点按可前往系统设置批准或移除登录项。登录后只显示杯子图标，两种模式均关闭。
+**登录时打开**默认关闭。点按杯子 → “…” → “登录时打开”。空心圆表示已关闭，圆圈内的勾号表示已启用，圆圈内的横线表示需要批准。再次点按可前往系统设置批准或移除登录项。登录后只显示杯子图标，两种模式均关闭。
 
 使用电池时，电量达到阈值（默认 20%，可调范围 10% 至 50%）后，电池模式会关闭。仅在使用电池且上盖已合上时才会请求睡眠。应用会记住语言和阈值。携带前请关闭两种模式并检查睡眠状态。请勿将运行中的 Mac 放入包内。
 
@@ -129,10 +129,11 @@ Run the block once. It downloads the pinned source, checks its SHA-256 and build
 class Lidawake < Formula
   desc "Keep a MacBook awake with the lid closed"
   homepage "https://github.com/xxxiquet/LidAwake"
-  url "https://github.com/xxxiquet/LidAwake/archive/b9ce829a3c42ab820a9de0ab3198a90ca7df0c8b.tar.gz"
+  url "https://github.com/xxxiquet/LidAwake/archive/b845ff8c9bb604ba37ce05eed137bd432429b53f.tar.gz"
   version "1.0.1"
-  sha256 "c140cb3ce5692cdd57ded82b96c604a620faa1f4555115093651f1c0775ec3eb"
+  sha256 "0668e09dbc1b5c66cbf87ad624eb08fdeeb47519a194d4602d67109710e0bc0b"
   license "MIT"
+  revision 1
 
   depends_on :macos
 
