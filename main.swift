@@ -875,18 +875,35 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: panel.more.bounds.maxY), in: panel.more)
     }
 
-    private func makeMenu() -> NSMenu {
+    private func menuIcon(_ symbol: String) -> NSImage? {
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(config)
+    }
+
+    private func makeMenu(loginStatus: SMAppService.Status = SMAppService.mainApp.status) -> NSMenu {
         let menu = NSMenu()
+        // Some macOS versions still draw a leading check for .on when the state column is hidden.
+        menu.showsStateColumn = false
         let power = Power.read()
         let lid = closedLid().map { $0 ? tr(.closed) : tr(.opened) } ?? tr(.unknownLid)
         menu.addItem(.sectionHeader(title: power.label + "  ·  " + lid))
         let login = NSMenuItem(title: tr(.login), action: #selector(toggleLogin(_:)), keyEquivalent: "")
         login.target = self
-        switch SMAppService.mainApp.status {
-        case .enabled: login.state = .on
-        case .requiresApproval: login.state = .mixed
-        default: login.state = .off
+        login.representedObject = loginStatus
+        let description: Phrase
+        switch loginStatus {
+        case .enabled:
+            description = .on
+            login.image = menuIcon("checkmark.circle.fill")
+        case .requiresApproval:
+            description = .loginApproval
+            login.image = menuIcon("minus.circle")
+        default:
+            description = .off
+            login.image = menuIcon("circle")
         }
+        login.setAccessibilityLabel(tr(.login) + ", " + tr(description))
         menu.addItem(login)
         let languages = NSMenu()
         for language in Language.allCases {
@@ -898,22 +915,25 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             languages.addItem(option)
         }
         let picker = NSMenuItem(title: tr(.language), action: nil, keyEquivalent: "")
-        picker.image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil)
+        picker.image = menuIcon("globe")
         picker.submenu = languages
         menu.addItem(picker)
         let help = NSMenuItem(title: tr(.help), action: #selector(showHelp), keyEquivalent: "")
+        help.image = menuIcon("questionmark.circle")
         help.target = self
         menu.addItem(help)
         menu.addItem(.separator())
         let quit = NSMenuItem(
             title: tr(.quit), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.image = menuIcon("power.circle")
         quit.target = NSApp
         menu.addItem(quit)
         return menu
     }
 
     @objc private func toggleLogin(_ sender: NSMenuItem) {
-        setLogin(enabled: sender.state != .on)
+        guard let status = sender.representedObject as? SMAppService.Status else { return }
+        setLogin(enabled: status != .enabled)
     }
 
     private func setLogin(enabled: Bool) {
@@ -1145,6 +1165,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         precondition(p.isVisible)
         let original = Language.current
         let savedLimit = policy.limit
+        let states: [SMAppService.Status] = [.enabled, .requiresApproval, .notRegistered, .notFound]
+        for status in states {
+            let menu = makeMenu(loginStatus: status)
+            let actions = menu.items.filter { !$0.isSeparatorItem && !$0.isSectionHeader }
+            precondition(!menu.showsStateColumn && actions.count == 4)
+            precondition(actions.allSatisfy { $0.image != nil })
+            precondition(actions.allSatisfy { $0.state == .off })
+            precondition(actions.first?.representedObject as? SMAppService.Status == status)
+            precondition(actions.first { $0.submenu != nil }?.submenu?.showsStateColumn == true)
+        }
+        print("Menu icon checks passed, login status:", SMAppService.mainApp.status.rawValue)
         for language in Language.allCases + [original] {
             let picker = makeMenu().items.first { $0.submenu != nil }!.submenu!
             let option = picker.items.first { $0.title == language.name }!
@@ -1152,8 +1183,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let menu = makeMenu()
             let login = menu.items.first { $0.action == #selector(toggleLogin(_:)) }!
             precondition(login.title == tr(.login) && login.target === self)
-            precondition((login.state == .on) == (SMAppService.mainApp.status == .enabled))
-            precondition((login.state == .mixed) == (SMAppService.mainApp.status == .requiresApproval))
+            precondition(login.representedObject as? SMAppService.Status == SMAppService.mainApp.status)
             let chosen = menu.items.first { $0.submenu != nil }!.submenu!.items.filter { $0.state == .on }
             precondition(chosen.count == 1 && chosen[0].title == language.name)
             precondition(Language.current == language && p.ac.caption.stringValue == tr(.ac))
