@@ -1,6 +1,7 @@
 import AppKit
 import Darwin
 import IOKit.ps
+import ServiceManagement
 
 // MARK: - Localization
 enum Language: String, CaseIterable {
@@ -49,7 +50,8 @@ struct Phrase {
     static let sleepBlocked = Phrase("Сон отключен", "Sleep disabled", "已禁用睡眠")
     static let unknown = Phrase("Нет данных", "Unavailable", "暂无数据")
     static let more = Phrase("Еще", "More", "更多")
-    static let menuHint = Phrase("Язык, справка и выход", "Language, help and quit", "语言、帮助和退出")
+    static let menuHint = Phrase(
+        "Автозапуск, язык, справка и выход", "Open at login, language, help and quit", "登录时打开、语言、帮助和退出")
     static let limit = Phrase("Порог заряда", "Battery threshold", "电量阈值")
     static let limitLabel = Phrase("Порог заряда в процентах", "Battery threshold in percent", "电量阈值（百分比）")
     static let limitHint = Phrase(
@@ -59,6 +61,18 @@ struct Phrase {
     static let closed = Phrase("Крышка закрыта", "Lid closed", "上盖已合上")
     static let opened = Phrase("Крышка открыта", "Lid open", "上盖已打开")
     static let unknownLid = Phrase("Крышка неизвестна", "Lid state unknown", "上盖状态未知")
+    static let login = Phrase("Запускать при входе", "Open at Login", "登录时打开")
+    static let loginApproval = Phrase(
+        "Разреши запуск LidAwake при входе в Системных настройках.",
+        "Allow LidAwake to open at login in System Settings.",
+        "请在“系统设置”中允许 LidAwake 在登录时打开。")
+    static let loginSettings = Phrase("Открыть настройки", "Open Settings", "打开设置")
+    static let removeLogin = Phrase("Отключить автозапуск", "Remove Login Item", "移除登录项")
+    static let cancel = Phrase("Отмена", "Cancel", "取消")
+    static let loginFailed = Phrase(
+        "Не удалось изменить автозапуск. Проверь объекты входа в Системных настройках.",
+        "Could not change Open at Login. Check Login Items in System Settings.",
+        "无法更改登录时打开设置。请检查“系统设置”中的登录项。")
     static let language = Phrase("Язык", "Language", "语言")
     static let help = Phrase("Справка", "Help", "帮助")
     static let quit = Phrase("Выйти из LidAwake", "Quit LidAwake", "退出 LidAwake")
@@ -337,6 +351,32 @@ final class Session {
     deinit { finish() }
 }
 
+// MARK: - Open at login
+// macOS is the only source of truth. No registration on launch or when building the menu.
+protocol LoginItem {
+    var status: SMAppService.Status { get }
+    func register() throws
+    func unregister() throws
+}
+extension SMAppService: LoginItem {}
+
+enum LoginResult: Equatable { case changed, needsApproval, failed }
+
+func changeLogin(_ item: LoginItem, enable: Bool) -> LoginResult {
+    let desired: SMAppService.Status = enable ? .enabled : .notRegistered
+    if item.status == desired { return .changed }
+    if enable && item.status == .requiresApproval { return .needsApproval }
+    do {
+        if enable { try item.register() } else { try item.unregister() }
+    } catch {
+        if enable && item.status == .requiresApproval { return .needsApproval }
+        return .failed
+    }
+    let status = item.status
+    if enable && status == .requiresApproval { return .needsApproval }
+    return status == desired ? .changed : .failed
+}
+
 // MARK: - Offline tests
 let fakeFunctions = #"""
     state=0
@@ -346,6 +386,30 @@ let fakeFunctions = #"""
     """#
 
 func tests() throws {
+    final class MockLogin: LoginItem {
+        var status = SMAppService.Status.notRegistered
+        var next = SMAppService.Status.enabled
+        var calls = 0
+        func register() throws {
+            calls += 1
+            if next == .notFound { throw CocoaError(.fileNoSuchFile) }
+            status = next
+        }
+        func unregister() throws { calls += 1; status = .notRegistered }
+    }
+    let login = MockLogin()
+    precondition(changeLogin(login, enable: true) == .changed && login.status == .enabled)
+    precondition(changeLogin(login, enable: true) == .changed && login.calls == 1)
+    precondition(changeLogin(login, enable: false) == .changed && login.status == .notRegistered)
+    login.next = .requiresApproval
+    precondition(changeLogin(login, enable: true) == .needsApproval)
+    precondition(changeLogin(login, enable: true) == .needsApproval && login.calls == 3)
+    precondition(changeLogin(login, enable: false) == .changed && login.status == .notRegistered)
+    login.next = .notFound
+    precondition(changeLogin(login, enable: true) == .failed && login.status == .notRegistered)
+    login.next = .notRegistered
+    precondition(changeLogin(login, enable: true) == .failed)
+    print("Simulated login item checks passed")
     precondition(Language.preferred(["ru-RU"]) == .ru)
     precondition(Language.preferred(["zh-Hans-CN"]) == .zh)
     precondition(Language.preferred(["fr-FR", "en-GB"]) == .en)
@@ -816,6 +880,14 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let power = Power.read()
         let lid = closedLid().map { $0 ? tr(.closed) : tr(.opened) } ?? tr(.unknownLid)
         menu.addItem(.sectionHeader(title: power.label + "  ·  " + lid))
+        let login = NSMenuItem(title: tr(.login), action: #selector(toggleLogin(_:)), keyEquivalent: "")
+        login.target = self
+        switch SMAppService.mainApp.status {
+        case .enabled: login.state = .on
+        case .requiresApproval: login.state = .mixed
+        default: login.state = .off
+        }
+        menu.addItem(login)
         let languages = NSMenu()
         for language in Language.allCases {
             let option = NSMenuItem(
@@ -838,6 +910,37 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         quit.target = NSApp
         menu.addItem(quit)
         return menu
+    }
+
+    @objc private func toggleLogin(_ sender: NSMenuItem) {
+        setLogin(enabled: sender.state != .on)
+    }
+
+    private func setLogin(enabled: Bool) {
+        let result = changeLogin(SMAppService.mainApp, enable: enabled)
+        guard result != .changed else { return }
+        let alert = NSAlert()
+        alert.messageText = tr(.login)
+        if result == .needsApproval {
+            alert.informativeText = tr(.loginApproval)
+            alert.addButton(withTitle: tr(.loginSettings))
+            alert.addButton(withTitle: tr(.removeLogin))
+            alert.addButton(withTitle: tr(.cancel)).keyEquivalent = "\u{1b}"
+            alert.beginSheetModal(for: panel) { [weak self] response in
+                if response == .alertFirstButtonReturn {
+                    SMAppService.openSystemSettingsLoginItems()
+                } else if response == .alertSecondButtonReturn {
+                    self?.setLogin(enabled: false)
+                }
+            }
+        } else {
+            alert.informativeText = tr(.loginFailed)
+            alert.addButton(withTitle: tr(.loginSettings))
+            alert.addButton(withTitle: tr(.cancel)).keyEquivalent = "\u{1b}"
+            alert.beginSheetModal(for: panel) { response in
+                if response == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
+            }
+        }
     }
 
     @objc private func selectLanguage(_ sender: NSMenuItem) {
@@ -1047,6 +1150,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let option = picker.items.first { $0.title == language.name }!
             precondition(NSApp.sendAction(option.action!, to: option.target, from: option))
             let menu = makeMenu()
+            let login = menu.items.first { $0.action == #selector(toggleLogin(_:)) }!
+            precondition(login.title == tr(.login) && login.target === self)
+            precondition((login.state == .on) == (SMAppService.mainApp.status == .enabled))
+            precondition((login.state == .mixed) == (SMAppService.mainApp.status == .requiresApproval))
             let chosen = menu.items.first { $0.submenu != nil }!.submenu!.items.filter { $0.state == .on }
             precondition(chosen.count == 1 && chosen[0].title == language.name)
             precondition(Language.current == language && p.ac.caption.stringValue == tr(.ac))
