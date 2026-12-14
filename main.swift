@@ -503,37 +503,57 @@ func iconset(at path: String) throws {
             tile.fill()
             NSGraphicsContext.restoreGraphicsState()
             tile.addClip()
-            NSGradient(colors: [
-                NSColor(srgbRed: 0.31, green: 0.39, blue: 0.99, alpha: 1),
-                NSColor(srgbRed: 0.08, green: 0.09, blue: 0.38, alpha: 1),
-            ])!.draw(in: tile, angle: -75)
-            let sun = NSBezierPath(ovalIn: NSRect(x: 33, y: 29, width: 34, height: 34))
-            NSGradient(colors: [
-                NSColor(srgbRed: 1, green: 0.53, blue: 0.19, alpha: 1),
-                NSColor(srgbRed: 1, green: 0.93, blue: 0.59, alpha: 1),
-            ])!.draw(in: sun, angle: 90)
-            let rays = NSBezierPath()
-            for a: CGFloat in [0, 45, 90, 135, 180] {
-                let t = a * CGFloat.pi / 180
-                rays.move(to: .init(x: 50 + 24 * cos(t), y: 46 + 24 * sin(t)))
-                rays.line(to: .init(x: 50 + 30 * cos(t), y: 46 + 30 * sin(t)))
+            func color(_ rgb: Int) -> NSColor {
+                NSColor(srgbRed: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                        blue: CGFloat(rgb & 255) / 255, alpha: 1)
             }
-            rays.lineWidth = 4.5
-            rays.lineCapStyle = .round
-            NSColor(srgbRed: 1, green: 0.89, blue: 0.56, alpha: 1).setStroke()
-            rays.stroke()
-            let front = NSBezierPath()
-            front.move(to: .init(x: 0, y: 37))
-            front.curve(
-                to: .init(x: 100, y: 39), controlPoint1: .init(x: 34, y: 28), controlPoint2: .init(x: 64, y: 50)
-            )
-            front.line(to: .init(x: 100, y: 0))
-            front.line(to: .zero)
-            front.close()
-            NSGradient(colors: [
-                NSColor(srgbRed: 0.16, green: 0.19, blue: 0.78, alpha: 1),
-                NSColor(srgbRed: 0.36, green: 0.82, blue: 1, alpha: 1),
-            ])!.draw(in: front, angle: 60)
+            func gradient(_ path: NSBezierPath, _ colors: [Int], angle: CGFloat = 90) {
+                NSGradient(colors: colors.map(color))!.draw(in: path, angle: angle)
+            }
+            func oval(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSBezierPath {
+                NSBezierPath(ovalIn: NSRect(x: x, y: y, width: w, height: h))
+            }
+            gradient(tile, [0x23120e, 0x482519, 0x855338], angle: 70)
+            color(0x29140e).withAlphaComponent(0.65).setFill()
+            oval(22, 18, 57, 8).fill()
+            let saucer = NSBezierPath()
+            saucer.move(to: .init(x: 19, y: 29))
+            saucer.curve(to: .init(x: 81, y: 29), controlPoint1: .init(x: 24, y: 17),
+                         controlPoint2: .init(x: 76, y: 17))
+            saucer.close()
+            gradient(saucer, [0xc78049, 0xffe6c6])
+            gradient(oval(19, 25, 62, 8), [0xffe9cf, 0xa85b32])
+            color(0x6a321c).withAlphaComponent(0.75).setFill()
+            oval(29, 26, 39, 5).fill()
+            let handle = NSBezierPath()
+            handle.move(to: .init(x: 66, y: 53))
+            handle.curve(to: .init(x: 63, y: 36), controlPoint1: .init(x: 85, y: 57),
+                         controlPoint2: .init(x: 79, y: 36))
+            handle.lineWidth = 5.2
+            color(0xffdcaf).setStroke()
+            handle.stroke()
+            let body = NSBezierPath()
+            body.move(to: .init(x: 25, y: 56))
+            body.curve(to: .init(x: 47, y: 28), controlPoint1: .init(x: 25, y: 36),
+                       controlPoint2: .init(x: 34, y: 28))
+            body.curve(to: .init(x: 69, y: 56), controlPoint1: .init(x: 60, y: 28),
+                       controlPoint2: .init(x: 69, y: 36))
+            body.close()
+            gradient(body, [0xe3aa73, 0xfff9ec, 0xffe2b9, 0xd19259], angle: -22)
+            gradient(oval(25, 49, 44, 13), [0xffd9a7, 0xfffdf4])
+            gradient(oval(28, 51, 38, 9), [0xe79650, 0x713617])
+            gradient(oval(30, 51.5, 34, 7), [0x9b4923, 0x391b10])
+            for x: CGFloat in [37, 47, 57] {
+                let steam = NSBezierPath()
+                let top: CGFloat = x == 47 ? 81 : 77
+                steam.move(to: .init(x: x, y: 65))
+                steam.curve(to: .init(x: x, y: top), controlPoint1: .init(x: x + 5.5, y: 70),
+                            controlPoint2: .init(x: x - 5.5, y: top - 5))
+                steam.lineWidth = px <= 32 ? 3.7 : 3.1
+                steam.lineCapStyle = .round
+                color(0xffdfb1).setStroke()
+                steam.stroke()
+            }
             NSColor.white.withAlphaComponent(0.24).setStroke()
             tile.lineWidth = 1.6
             tile.stroke()
@@ -783,7 +803,16 @@ final class GlassPanel: NSPanel {
 
 // MARK: - Application lifecycle
 final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let item: NSStatusItem = {
+        // Suggest a position clear of the camera housing. A saved user position takes priority.
+        let name = "LidAwakeCup"
+        if NSScreen.screens.contains(where: { $0.auxiliaryTopRightArea != nil }) {
+            UserDefaults.standard.register(defaults: ["NSStatusItem Preferred Position " + name: 345.0])
+        }
+        let cup = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        cup.autosaveName = name
+        return cup
+    }()
     private let panel = GlassPanel()
     private var inMenu = false
     private var clickMonitor: Any?
@@ -1141,6 +1170,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func testPanel() {
         let p = panel
         precondition(item.isVisible && item.button?.image != nil && p.isVisible && !p.isOpaque)
+        precondition(item.autosaveName == "LidAwakeCup")
+        if let window = item.button?.window {
+            print("Cup frame", window.frame, "visible", window.isVisible)
+        }
         precondition(p.backgroundColor.alphaComponent == 0 && p.alphaValue == 1)
         precondition(p.contentView === p.surface && p.controls.alphaValue == 1)
         precondition(p.cup.image != nil && p.cup.contentTintColor == latte)

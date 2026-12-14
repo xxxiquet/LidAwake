@@ -16,8 +16,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>ru</string><string>zh-Hans</string></array>
 <key>CFBundleName</key><string>LidAwake</string>
-<key>CFBundleIconFile</key><string>LidAwake.icns</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleIconFile</key><string>LidAwakeCoffee.icns</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>CFBundleShortVersionString</key><string>1.0.1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -40,7 +40,7 @@ bin="$app/Contents/MacOS/LidAwake"
 icons="$work/LidAwake.iconset"
 mkdir "$icons"
 "$app/Contents/MacOS/LidAwake" --iconset "$icons"
-/usr/bin/iconutil -c icns "$icons" -o "$app/Contents/Resources/LidAwake.icns"
+/usr/bin/iconutil -c icns "$icons" -o "$app/Contents/Resources/LidAwakeCoffee.icns"
 /bin/cp LICENSE "$app/Contents/Resources/LICENSE"
 /usr/bin/codesign --force --sign - --options runtime "$app"
 /usr/bin/codesign --verify --strict --all-architectures "$app"
