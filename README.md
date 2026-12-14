@@ -6,7 +6,7 @@ Keep your MacBook working with the lid closed, even without an external display.
 
 <a href="https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg"><img src="docs/download.svg" width="270" alt="Download LidAwake for macOS (DMG)"></a>
 
-**macOS 14+ · Apple Silicon and Intel** · [1.0.1 ZIP](https://github.com/xxxiquet/LidAwake/releases/download/v1.0.1/LidAwake-1.0.1-macOS-universal.zip) · [SHA-256](https://github.com/xxxiquet/LidAwake/releases/download/v1.0.1/SHA256SUMS.txt)
+**macOS 14+ · Apple Silicon and Intel** · [1.0 ZIP](https://github.com/xxxiquet/LidAwake/releases/download/v1.0/LidAwake-1.0-macOS-universal.zip) · [SHA-256](https://github.com/xxxiquet/LidAwake/releases/download/v1.0/SHA256SUMS.txt)
 
 <img src="docs/panel.png" width="280" alt="Plugged in selected, battery mode off, cutoff at 20 percent">
 
@@ -48,7 +48,7 @@ An abrupt shutdown can leave sleep disabled. Quit LidAwake and check `pmset -g |
 <details>
 <summary>Verify, update or uninstall</summary>
 
-In the download folder run `shasum -a 256 LidAwake.dmg` or `shasum -a 256 LidAwake-1.0.1-macOS-universal.zip`. Compare with [SHA256SUMS.txt for 1.0.1](https://github.com/xxxiquet/LidAwake/releases/download/v1.0.1/SHA256SUMS.txt). Use the matching release for other versions. A match checks file integrity only.
+In the download folder run `shasum -a 256 LidAwake.dmg` or `shasum -a 256 LidAwake-1.0-macOS-universal.zip`. Compare with [SHA256SUMS.txt for 1.0](https://github.com/xxxiquet/LidAwake/releases/download/v1.0/SHA256SUMS.txt). A match checks file integrity only.
 
 Before replacing or removing the app, turn off Open at Login, disable both modes and quit from **…**. Replace the app in Applications or move it to Trash. After updating, reopen the new copy and opt in again if desired. For a Homebrew installation use the uninstall command below.
 
@@ -56,7 +56,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 
 ## Русский
 
-[Скачать DMG](https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg) · [Установка через Homebrew](#homebrew) · [Скачать ZIP и сверить контрольную сумму](https://github.com/xxxiquet/LidAwake/releases/tag/v1.0.1)
+[Скачать DMG](https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg) · [Установка через Homebrew](#homebrew) · [Скачать ZIP и сверить контрольную сумму](https://github.com/xxxiquet/LidAwake/releases/tag/v1.0)
 
 1. Открой DMG, перетащи LidAwake в "Программы" и запусти оттуда. Для копирования могут понадобиться права администратора. Покупать сертификат и устанавливать Homebrew не нужно.
 2. У сборки нет подписи Developer ID и заверения Apple. Если macOS не может проверить разработчика, прочитай [инструкцию Apple](https://support.apple.com/ru-ru/102445). Только если доверяешь файлу, после первой попытки запуска разреши открытие в разделе "Конфиденциальность и безопасность". При предупреждении о повреждении или вредоносном ПО остановись. На рабочем Mac обратись к администратору.
@@ -70,7 +70,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 
 ## 简体中文
 
-[下载 DMG](https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg) · [通过 Homebrew 安装](#homebrew) · [下载 ZIP 和校验值](https://github.com/xxxiquet/LidAwake/releases/tag/v1.0.1)
+[下载 DMG](https://github.com/xxxiquet/LidAwake/releases/latest/download/LidAwake.dmg) · [通过 Homebrew 安装](#homebrew) · [下载 ZIP 和校验值](https://github.com/xxxiquet/LidAwake/releases/tag/v1.0)
 
 1. 打开 DMG，将 LidAwake 拖入“应用程序”，然后从该文件夹启动。复制时可能需要管理员授权。无需购买证书或安装 Homebrew。
 2. 此版本没有 Apple Developer ID 签名，也未经过 Apple 公证。如果 macOS 无法验证开发者，请先阅读 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。仅在信任该文件时，才在首次尝试打开后前往“系统设置”→“隐私与安全性”允许打开。如系统提示文件已损坏或有恶意软件，请停止操作。受管理的 Mac 请联系管理员。
@@ -85,7 +85,7 @@ Before replacing or removing the app, turn off Open at Login, disable both modes
 <details>
 <summary>Install Homebrew and build LidAwake locally · Установка Homebrew и рецепт LidAwake · 安装 Homebrew 并在本机构建</summary>
 
-Optional local formula for 1.0.1. Use a [supported Mac](https://docs.brew.sh/Installation) with current Apple Command Line Tools. The commands create a [local collection of recipes](https://docs.brew.sh/Manpage#tap-new-options-userrepo) on your Mac. No GitHub account is needed. This installation path has not been tested end to end.
+Optional local formula for 1.0. Use a [supported Mac](https://docs.brew.sh/Installation) with current Apple Command Line Tools. The commands create a [local collection of recipes](https://docs.brew.sh/Manpage#tap-new-options-userrepo) on your Mac. No GitHub account is needed. This installation path has not been tested end to end.
 
 Если Homebrew уже установлен, переходи к шагу 3. Для сборки нужны инструменты Apple. Рецепт создается только на твоем Mac. Запуск из Терминала командой `lidawake`. Для установки в "Программы" проще использовать DMG.
 
@@ -129,11 +129,10 @@ Run the block once. It downloads the pinned source, checks its SHA-256 and build
 class Lidawake < Formula
   desc "Keep a MacBook awake with the lid closed"
   homepage "https://github.com/xxxiquet/LidAwake"
-  url "https://github.com/xxxiquet/LidAwake/archive/d9d24d117827e9baa5a0ff46a9b275e78a16c6bf.tar.gz"
-  version "1.0.1"
-  sha256 "190bdfd6820298c2120efbc3703a010a0f22fcb8c69bc3db663980a20d3101ae"
+  url "https://github.com/xxxiquet/LidAwake/archive/557f2e96f486dbeffbf5ae814c3039431d1ca68a.tar.gz"
+  version "1.0"
+  sha256 "aec3815e8d886c50151e1cb3966955413769bebc062e773e7bad09b98f1e8d59"
   license "MIT"
-  revision 2
 
   depends_on :macos
 
@@ -178,7 +177,7 @@ brew uninstall local/lidawake/lidawake
 Use a Mac with Apple's Command Line Tools, including Swift and a recent macOS SDK. No third-party packages are required.
 
 ```sh
-git clone --branch v1.0.1 https://github.com/xxxiquet/LidAwake.git
+git clone --branch v1.0 https://github.com/xxxiquet/LidAwake.git
 cd LidAwake
 ./build.sh
 open build/LidAwake.app
